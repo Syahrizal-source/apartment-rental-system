@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("user") // "user" atau "admin"
+  rentals   Rental[]
+  createdAt DateTime @default(now())
+  notices   Notice[]
+}
+
+model Apartment {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  rentals     Rental[]
+}
+
+model Rental {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  apartmentId Int
+  startDate   DateTime
+  endDate     DateTime
+  totalPrice  Float
+  status      String    @default("pending") // "pending", "confirmed", "completed"
+  user        User      @relation(fields: [userId], references: [id])
+  apartment   Apartment @relation(fields: [apartmentId], references: [id])
+  invoice     Invoice?
+}
+
+model Invoice {
+  id        Int      @id @default(autoincrement())
+  rentalId  Int      @unique
+  pdfUrl    String? // URL file PDF jika disimpan
+  createdAt DateTime @default(now())
+  rental    Rental   @relation(fields: [rentalId], references: [id])
+}
+
+model Notice {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String
+  message   String
+  pdfUrl    String? // URL file PDF
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
